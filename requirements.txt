@@ -1,0 +1,4 @@
+discord.py
+python-dotenv
+pyfinviz==1.2
+pandas
