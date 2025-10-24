@@ -10,7 +10,10 @@ from datetime import datetime
 load_dotenv()
 token = os.getenv('DISCORD_TOKEN')
 
-handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
+# Configure logging to console for container compatibility
+handler = logging.StreamHandler()
+handler.setFormatter(logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
+
 intents = discord.Intents.default()
 intents.message_content = True
 
