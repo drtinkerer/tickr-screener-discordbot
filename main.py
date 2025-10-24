@@ -86,33 +86,73 @@ def create_discord_embed(data):
     is_positive = '+' in change_str or (not '-' in change_str and float(change_str.replace('%', '')) > 0)
     color = discord.Color.green() if is_positive else discord.Color.red()
 
-    # Create embed
+    # Add emoji based on change
+    trend_emoji = "📈" if is_positive else "📉"
+
+    # Create embed with title and description
     embed = discord.Embed(
-        title=f"📊 {data['ticker']}",
+        title=f"{trend_emoji} **${data['ticker']}**",
+        description=f"**{data['industry']}** • {data['country']}",
         color=color
     )
 
-    # Add fields
-    embed.add_field(name="Price", value=f"`${data['price']}`", inline=True)
-    embed.add_field(name="Change", value=f"`{data['change']}`", inline=True)
-    embed.add_field(name="Market Cap", value=f"`{data['market_cap']}`", inline=True)
-    embed.add_field(name="Volume", value=f"`{data['volume']}`", inline=True)
-    embed.add_field(name="SMA200", value=f"`{data['sma200']}`", inline=True)
-    embed.add_field(name="Float", value=f"`{data['shs_float']}`", inline=True)
-    embed.add_field(name="Insider", value=f"`{data['insider_own']}`", inline=True)
-    embed.add_field(name="Inst", value=f"`{data['inst_own']}`", inline=True)
-    embed.add_field(name="Short Float", value=f"`{data['short_float']}`", inline=True)
-    embed.add_field(name="Short Ratio", value=f"`{data['short_ratio']}`", inline=True)
-    embed.add_field(name="Industry", value=data['industry'], inline=True)
-    embed.add_field(name="Country", value=data['country'], inline=True)
-    embed.add_field(name="IPO Since", value=data['ipo_since'], inline=False)
-
-    # Add links
+    # Price Overview Section (prominent)
     embed.add_field(
-        name="Links",
-        value=f"[Finviz](https://finviz.com/quote.ashx?t={data['ticker']}) | [Yahoo Finance](https://finance.yahoo.com/quote/{data['ticker']})",
+        name="💰 Price",
+        value=f"```\n${data['price']}\n```",
+        inline=True
+    )
+    embed.add_field(
+        name="📊 Change",
+        value=f"```diff\n{data['change']}\n```",
+        inline=True
+    )
+    embed.add_field(
+        name="💎 Market Cap",
+        value=f"```\n{data['market_cap']}\n```",
+        inline=True
+    )
+
+    # Trading Metrics
+    embed.add_field(
+        name="",
+        value="**📈 Trading Metrics**",
         inline=False
     )
+    embed.add_field(name="Volume", value=f"`{data['volume']}`", inline=True)
+    embed.add_field(name="SMA 200", value=f"`{data['sma200']}`", inline=True)
+    embed.add_field(name="Float", value=f"`{data['shs_float']}`", inline=True)
+
+    # Ownership Data
+    embed.add_field(
+        name="",
+        value="**👥 Ownership**",
+        inline=False
+    )
+    embed.add_field(name="Insider Own", value=f"`{data['insider_own']}`", inline=True)
+    embed.add_field(name="Institutional", value=f"`{data['inst_own']}`", inline=True)
+    embed.add_field(name="IPO Since", value=f"`{data['ipo_since']}`", inline=True)
+
+    # Short Interest
+    embed.add_field(
+        name="",
+        value="**🔻 Short Interest**",
+        inline=False
+    )
+    embed.add_field(name="Short Float", value=f"`{data['short_float']}`", inline=True)
+    embed.add_field(name="Short Ratio", value=f"`{data['short_ratio']}`", inline=True)
+    embed.add_field(name="‎", value="‎", inline=True)  # Spacer for alignment
+
+    # Footer with absolute timestamp
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M")
+    embed.set_footer(
+        text=f"Data from Finviz • {current_time}",
+        icon_url="https://finviz.com/favicon.ico"
+    )
+
+    # Add quick action links in description
+    links_text = f"\n\n[View on Finviz](https://finviz.com/quote.ashx?t={data['ticker']}) • [Yahoo Finance](https://finance.yahoo.com/quote/{data['ticker']})"
+    embed.description += links_text
 
     return embed
 
